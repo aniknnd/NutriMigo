@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>NutriMigo Admin</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0b1220;
+      color: #e5edf8;
+      --panel: #121d30;
+      --panel-soft: #17243a;
+      --line: #273750;
+      --muted: #91a2ba;
+      --accent: #55d6be;
+      --danger: #ff7d87;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .hidden { display: none !important; }
+    .login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+    .login-card { width: min(420px, 100%); background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 30px; box-shadow: 0 24px 80px #0005; }
+    .brand { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 750; }
+    .brand-mark { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; background: #173a45; color: var(--accent); }
+    h1 { margin: 22px 0 8px; font-size: 25px; }
+    p, .muted { color: var(--muted); line-height: 1.55; }
+    label { display: block; margin: 16px 0 7px; color: #c3d0e2; font-size: 13px; font-weight: 650; }
+    input, select, textarea { width: 100%; color: #edf4ff; background: #0d1728; border: 1px solid var(--line); border-radius: 9px; padding: 11px 12px; outline: none; }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px #55d6be20; }
+    button.primary { border: 0; color: #06211f; background: var(--accent); border-radius: 9px; padding: 11px 15px; font-weight: 750; }
+    button.secondary, .nav-button, .view-button { border: 1px solid var(--line); color: #d7e3f2; background: var(--panel-soft); border-radius: 9px; padding: 9px 12px; }
+    button.danger { color: #ffd5d8; border-color: #783a48; background: #3a1c29; }
+    button:disabled { opacity: .55; cursor: not-allowed; }
+    .login-card .primary { width: 100%; margin-top: 20px; }
+    .error { min-height: 20px; color: var(--danger); font-size: 13px; }
+    .app-shell { display: grid; grid-template-columns: 235px minmax(0, 1fr); min-height: 100vh; }
+    aside { padding: 24px 14px; background: #0e1828; border-right: 1px solid var(--line); }
+    aside .brand { padding: 0 10px 24px; }
+    .nav-group { margin: 18px 10px 8px; color: #73869f; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    .nav-button { display: block; width: 100%; text-align: left; margin: 5px 0; border-color: transparent; background: transparent; color: #adbed3; }
+    .nav-button:hover, .nav-button.active { color: #e9fff9; background: #18323b; border-color: #285d5a; }
+    main { min-width: 0; padding: 28px clamp(18px, 4vw, 48px); }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 28px; }
+    .topbar h1 { margin: 0; }
+    .status { color: var(--muted); font-size: 13px; }
+    .status::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--accent); }
+    .page { display: none; }
+    .page.active { display: block; }
+    .page-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+    .page-heading h2 { margin: 0 0 6px; font-size: 22px; }
+    .page-heading p { margin: 0; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin: 20px 0; }
+    .card, .panel { min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 13px; padding: 18px; }
+    .card .label { color: var(--muted); font-size: 12px; }
+    .card .value { display: block; margin-top: 10px; font-size: 27px; font-weight: 750; }
+    .panel h3 { margin: 0 0 12px; font-size: 15px; }
+    .button-grid { display: flex; flex-wrap: wrap; gap: 9px; }
+    .view-button { color: #b7c8dc; }
+    .view-button:hover { border-color: #477a7a; color: #fff; }
+    pre { max-height: 58vh; overflow: auto; margin: 12px 0 0; padding: 15px; background: #09111e; border: 1px solid #202f44; border-radius: 9px; color: #b8d5d0; font: 12px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .console-grid { display: grid; grid-template-columns: minmax(140px, .7fr) minmax(260px, 2fr); gap: 12px; }
+    .console-grid .wide { grid-column: 1 / -1; }
+    textarea { min-height: 180px; resize: vertical; font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .actions { display: flex; gap: 10px; align-items: center; margin-top: 12px; }
+    .notice { margin-top: 14px; padding: 12px 14px; border: 1px solid #72562d; border-radius: 10px; color: #f3d9a8; background: #302719; font-size: 13px; line-height: 1.5; }
+    .small { font-size: 12px; }
+    @media (max-width: 760px) {
+      .app-shell { grid-template-columns: 1fr; }
+      aside { padding: 12px; border-right: 0; border-bottom: 1px solid var(--line); }
+      aside .brand { padding: 5px 8px 12px; }
+      .nav-group { display: none; }
+      nav { display: flex; overflow-x: auto; gap: 5px; }
+      .nav-button { display: inline-block; width: auto; white-space: nowrap; }
+      main { padding: 22px 14px; }
+      .console-grid { grid-template-columns: 1fr; }
+      .console-grid .wide { grid-column: auto; }
+    }
+    :root {
+      --panel: #111d30;
+      --panel-soft: #17263d;
+      --line: #253751;
+      --muted: #92a4bc;
+      --accent: #71e6cb;
+    }
+    body {
+      background:
+        radial-gradient(ellipse at 75% -15%, #173c4933, transparent 40%),
+        radial-gradient(ellipse at 0% 100%, #1a2c4933, transparent 45%),
+        #0b1220;
+    }
+    button { transition: border-color .16s ease, background .16s ease, transform .16s ease; }
+    button:hover:not(:disabled) { transform: translateY(-1px); }
+    .login-card {
+      background: linear-gradient(145deg, #142239, #0f1929 72%);
+      border-color: #2a405c;
+      box-shadow: 0 28px 90px #0007;
+    }
+    .brand { letter-spacing: -.025em; }
+    .brand-mark {
+      background: linear-gradient(145deg, #245b62, #173943);
+      color: #9af4df;
+      box-shadow: inset 0 1px #ffffff25;
+    }
+    .app-shell { grid-template-columns: 248px minmax(0, 1fr); }
+    aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      background: linear-gradient(180deg, #101c2d, #0d1726);
+    }
+    aside .brand { padding-bottom: 27px; }
+    .brand-caption { display: block; margin-top: 2px; color: #8295af; font-size: 11px; font-weight: 550; }
+    .nav-group { color: #70849e; font-size: 10px; letter-spacing: .14em; }
+    .nav-button {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px;
+      font-size: 13px;
+    }
+    .nav-icon {
+      display: grid;
+      place-items: center;
+      width: 27px;
+      height: 27px;
+      flex: 0 0 27px;
+      border: 1px solid #31425a;
+      border-radius: 8px;
+      color: #93a8c1;
+      font-size: 10px;
+      font-weight: 800;
+    }
+    .nav-button.active .nav-icon { color: var(--accent); border-color: #42786f; background: #21443f; }
+    main { max-width: 1780px; width: 100%; margin: 0 auto; padding: 28px clamp(20px, 4vw, 54px); }
+    .topbar { margin-bottom: 34px; padding-bottom: 19px; border-bottom: 1px solid #1e2b40; }
+    .status { margin-top: 5px; font-size: 12px; }
+    .topbar-actions { display: flex; align-items: center; gap: 12px; }
+    .admin-badge {
+      border: 1px solid #36554f;
+      border-radius: 999px;
+      padding: 6px 10px;
+      color: #8debd5;
+      background: #15322e;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .1em;
+    }
+    .page-heading h2 { letter-spacing: -.025em; }
+    .cards { grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); }
+    .card, .panel {
+      background: linear-gradient(145deg, #142239, #111b2c);
+      border-radius: 15px;
+      box-shadow: 0 12px 32px #0002;
+    }
+    .card { position: relative; overflow: hidden; }
+    .card::after {
+      content: "";
+      position: absolute;
+      width: 82px;
+      height: 82px;
+      right: -30px;
+      top: -34px;
+      border-radius: 50%;
+      background: #71e6cb0d;
+    }
+    .card .label { font-weight: 600; }
+    .card .value { margin-top: 13px; font-size: 29px; letter-spacing: -.04em; }
+    .subvalue { display: block; margin-top: 7px; color: #71859f; font-size: 11px; }
+    .overview-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+    .bar-list { display: grid; gap: 13px; }
+    .bar-row { display: grid; grid-template-columns: minmax(75px, 1fr) minmax(100px, 2fr) auto; gap: 12px; align-items: center; color: #bfccdc; font-size: 12px; }
+    .bar-track { height: 7px; overflow: hidden; border-radius: 99px; background: #0a1422; }
+    .bar-fill { height: 100%; min-width: 2px; border-radius: inherit; background: linear-gradient(90deg, #3cbda7, #8af0dc); }
+    .bar-value { color: #e5edf8; font-variant-numeric: tabular-nums; }
+    .provider-list { display: flex; flex-wrap: wrap; gap: 10px; }
+    .provider-pill { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; color: #c5d5e7; background: #0d1727; font-size: 12px; }
+    .provider-pill strong { display: block; margin-bottom: 4px; color: #edf4ff; }
+    .provider-pill.ready { border-color: #315d56; }
+    .provider-pill.unconfigured { border-color: #66512e; }
+    .table-wrap { width: 100%; overflow: auto; border: 1px solid #23334a; border-radius: 11px; background: #0c1625; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; }
+    th { position: sticky; top: 0; color: #91a4bf; background: #142137; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+    th, td { padding: 11px 13px; border-bottom: 1px solid #1d2b40; white-space: nowrap; }
+    tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: #132138; }
+    td { color: #d3deec; max-width: 310px; overflow: hidden; text-overflow: ellipsis; }
+    .empty-state { padding: 25px 14px; text-align: center; color: var(--muted); font-size: 13px; }
+    .object-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+    .object-item { border: 1px solid #253751; border-radius: 10px; padding: 12px; background: #0d1727; }
+    .object-key { display: block; margin-bottom: 5px; color: #8195af; font-size: 10px; text-transform: uppercase; letter-spacing: .08em; }
+    .object-value { color: #e0eafa; overflow-wrap: anywhere; font-size: 12px; }
+    .notice.info { margin-top: 18px; border-color: #2e5760; color: #b6e4e6; background: #102b34; }
+    @media (max-width: 760px) {
+      .app-shell { grid-template-columns: minmax(0, 1fr); }
+      aside { position: static; height: auto; min-width: 0; }
+      nav { width: 100%; min-width: 0; }
+      .nav-button { flex: 0 0 auto; }
+      .nav-icon { display: none; }
+      main { padding: 22px 14px; }
+      .overview-grid { grid-template-columns: 1fr; }
+      .topbar { margin-bottom: 23px; }
+      .admin-badge { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <section id="login-view" class="login-wrap">
+    <form id="login-form" class="login-card">
+      <div class="brand"><span class="brand-mark">N</span><span>NutriMigo Admin</span></div>
+      <h1>Administrator sign in</h1>
+      <p>Sign in with the credentials configured for your super-admin account.</p>
+      <label for="username">Username</label>
+      <input id="username" name="username" autocomplete="username" value="admin" required>
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <div id="login-error" class="error" role="alert"></div>
+      <button class="primary" type="submit">Sign in</button>
+      <div class="notice info">Admin password recovery is disabled. To rotate it, update <code>ADMIN_PASSWORD</code> in <code>.env</code> and rerun <code>.venv/bin/python scripts/bootstrap_admin.py</code>.</div>
+    </form>
+  </section>
+
+  <div id="app-view" class="app-shell hidden">
+    <aside>
+      <div class="brand"><span class="brand-mark">N</span><span>NutriMigo<span class="brand-caption">ADMIN CONSOLE</span></span></div>
+      <nav aria-label="Admin sections">
+        <div class="nav-group">Workspace</div>
+        <button class="nav-button active" data-page="overview"><span class="nav-icon">OV</span><span class="nav-label">Overview</span></button>
+        <button class="nav-button" data-page="users"><span class="nav-icon">US</span><span class="nav-label">Users</span></button>
+        <button class="nav-button" data-page="content"><span class="nav-icon">FO</span><span class="nav-label">Nutrition content</span></button>
+        <button class="nav-button" data-page="ai"><span class="nav-icon">AI</span><span class="nav-label">AI & prompts</span></button>
+        <button class="nav-button" data-page="billing"><span class="nav-icon">BL</span><span class="nav-label">Billing & audit</span></button>
+        <div class="nav-group">Tools</div>
+        <button class="nav-button" data-page="console"><span class="nav-icon">API</span><span class="nav-label">Admin API console</span></button>
+      </nav>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <div>
+          <h1 id="page-title">Overview</h1>
+          <div class="status">Authenticated admin session</div>
+        </div>
+        <div class="topbar-actions"><span class="admin-badge">SUPER ADMIN</span><button id="logout" class="secondary" type="button">Sign out</button></div>
+      </header>
+
+      <section id="page-overview" class="page active">
+        <div class="page-heading">
+          <div><h2>System overview</h2><p>Live totals from the protected admin API.</p></div>
+          <button id="refresh-overview" class="secondary" type="button">Refresh</button>
+        </div>
+        <div class="cards">
+          <div class="card"><span class="label">Total users</span><strong id="stat-users" class="value">—</strong><span id="stat-users-sub" class="subvalue">Registered accounts</span></div>
+          <div class="card"><span class="label">Foods</span><strong id="stat-foods" class="value">—</strong><span class="subvalue">Nutrition database</span></div>
+          <div class="card"><span class="label">Active subscriptions</span><strong id="stat-subs" class="value">—</strong><span class="subvalue">Current subscriptions</span></div>
+          <div class="card"><span class="label">Verified revenue</span><strong id="stat-revenue" class="value">—</strong><span class="subvalue">USD · verified purchases</span></div>
+          <div class="card"><span class="label">Estimated AI spend</span><strong id="stat-ai-cost" class="value">—</strong><span class="subvalue">Estimate from usage logs</span></div>
+        </div>
+        <div class="overview-grid">
+          <div class="panel">
+            <h3>Users by status</h3>
+            <div id="user-status-chart" class="bar-list"><div class="empty-state">Sign in to load statistics.</div></div>
+          </div>
+          <div class="panel">
+            <h3>AI provider configuration</h3>
+            <div id="provider-list" class="provider-list"><div class="empty-state">Provider status will appear here.</div></div>
+          </div>
+          <div class="panel">
+            <h3>AI spend by model</h3>
+            <div id="cost-chart" class="bar-list"><div class="empty-state">Cost estimates will appear here.</div></div>
+            <p class="muted small">Costs are estimates based on configured model pricing. Review before billing decisions.</p>
+          </div>
+          <div class="panel">
+            <h3>Email verification</h3>
+            <div id="verification-summary" class="object-grid"><div class="empty-state">Verification totals will appear here.</div></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="page-users" class="page">
+        <div class="page-heading"><div><h2>Users</h2><p>View accounts and change their active status.</p></div></div>
+        <div class="button-grid">
+          <button class="view-button" data-load="/users?page=1&page_size=100">List users</button>
+          <button class="view-button" data-load="/analytics/users">User status totals</button>
+          <button class="view-button" data-load="/analytics/retention">Verification totals</button>
+        </div>
+        <div class="data-output empty-state">Choose a user view.</div>
+      </section>
+
+      <section id="page-content" class="page">
+        <div class="page-heading"><div><h2>Nutrition content</h2><p>Manage curated foods, recipes, and nutrition-rule reviews.</p></div></div>
+        <div class="button-grid">
+          <button class="view-button" data-load="/nutrition-rules">List nutrition rules</button>
+          <button class="view-button" data-load="/foods?page=1&page_size=100">List foods</button>
+          <button class="view-button" data-load="/recipes?page=1&page_size=100">List recipes</button>
+        </div>
+        <div class="notice">Rule approval changes clinically active guidance. Review evidence carefully. Use the API console for create, edit, verify, approve, reject, rollback, and delete operations.</div>
+        <div class="data-output empty-state">Choose a content view.</div>
+      </section>
+
+      <section id="page-ai" class="page">
+        <div class="page-heading"><div><h2>AI & prompts</h2><p>Inspect provider configuration, usage, estimated cost, errors, and prompts.</p></div></div>
+        <div class="button-grid">
+          <button class="view-button" data-load="/ai-providers">Providers</button>
+          <button class="view-button" data-load="/ai-costs">Cost breakdown</button>
+          <button class="view-button" data-load="/ai-usage">Recent usage</button>
+          <button class="view-button" data-load="/ai-errors">Recent errors</button>
+          <button class="view-button" data-load="/prompts">Prompt versions</button>
+        </div>
+        <div class="data-output empty-state">Choose an AI view.</div>
+      </section>
+
+      <section id="page-billing" class="page">
+        <div class="page-heading"><div><h2>Billing & audit</h2><p>Review subscription records, verified revenue, and administrative activity.</p></div></div>
+        <div class="button-grid">
+          <button class="view-button" data-load="/subscriptions">Subscriptions</button>
+          <button class="view-button" data-load="/revenue">Verified revenue</button>
+          <button class="view-button" data-load="/audit-logs">Audit log</button>
+        </div>
+        <div class="data-output empty-state">Choose a billing or audit view.</div>
+      </section>
+
+      <section id="page-console" class="page">
+        <div class="page-heading"><div><h2>Admin API console</h2><p>Run a protected admin endpoint. Requests are restricted to <code>/api/v1/admin</code>.</p></div></div>
+        <div class="panel">
+          <label for="preset">Endpoint presets</label>
+          <select id="preset">
+            <option value="">Choose an endpoint</option>
+            <option data-method="GET" value="/analytics/overview">GET analytics overview</option>
+            <option data-method="GET" value="/analytics/users">GET user analytics</option>
+            <option data-method="GET" value="/analytics/retention">GET retention summary</option>
+            <option data-method="GET" value="/users?page=1&page_size=20">GET users</option>
+            <option data-method="GET" value="/users/{user_id}">GET a user</option>
+            <option data-method="PUT" value="/users/{user_id}/status">PUT user status</option>
+            <option data-method="GET" value="/foods?page=1&page_size=20">GET foods</option>
+            <option data-method="POST" value="/foods">POST create food</option>
+            <option data-method="PUT" value="/foods/{food_id}">PUT update food</option>
+            <option data-method="DELETE" value="/foods/{food_id}">DELETE food</option>
+            <option data-method="POST" value="/foods/{food_id}/verify">POST verify food</option>
+            <option data-method="POST" value="/foods/import">POST import foods</option>
+            <option data-method="GET" value="/recipes?page=1&page_size=20">GET recipes</option>
+            <option data-method="POST" value="/recipes">POST create recipe</option>
+            <option data-method="PUT" value="/recipes/{recipe_id}">PUT update recipe</option>
+            <option data-method="DELETE" value="/recipes/{recipe_id}">DELETE recipe</option>
+            <option data-method="GET" value="/nutrition-rules">GET nutrition rules</option>
+            <option data-method="GET" value="/nutrition-rules/{rule_id}">GET a nutrition rule</option>
+            <option data-method="POST" value="/nutrition-rules">POST create nutrition rule</option>
+            <option data-method="PUT" value="/nutrition-rules/{rule_id}">PUT update nutrition rule</option>
+            <option data-method="POST" value="/nutrition-rules/{rule_id}/submit-review">POST submit rule for review</option>
+            <option data-method="POST" value="/nutrition-rules/{rule_id}/approve">POST approve rule</option>
+            <option data-method="POST" value="/nutrition-rules/{rule_id}/reject">POST reject rule</option>
+            <option data-method="POST" value="/nutrition-rules/{rule_id}/rollback">POST rollback rule</option>
+            <option data-method="GET" value="/ai-providers">GET AI providers</option>
+            <option data-method="GET" value="/ai-usage">GET AI usage</option>
+            <option data-method="GET" value="/ai-costs">GET AI costs</option>
+            <option data-method="GET" value="/ai-errors">GET AI errors</option>
+            <option data-method="GET" value="/prompts">GET prompts</option>
+            <option data-method="POST" value="/prompts">POST create prompt</option>
+            <option data-method="PUT" value="/prompts/{prompt_id}">PUT update prompt</option>
+            <option data-method="GET" value="/subscriptions">GET subscriptions</option>
+            <option data-method="GET" value="/revenue">GET revenue</option>
+            <option data-method="GET" value="/audit-logs">GET audit logs</option>
+          </select>
+          <div class="console-grid">
+            <div>
+              <label for="method">Method</label>
+              <select id="method">
+                <option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option>
+              </select>
+            </div>
+            <div>
+              <label for="path">Path under /api/v1/admin</label>
+              <input id="path" value="/analytics/overview" spellcheck="false">
+            </div>
+            <div class="wide">
+              <label for="body">JSON body (leave empty for no body)</label>
+              <textarea id="body" spellcheck="false" placeholder='{"status":"suspended","is_active":false}'></textarea>
+            </div>
+          </div>
+          <div class="actions">
+            <button id="run-request" class="primary" type="button">Run request</button>
+            <span id="request-status" class="muted small"></span>
+          </div>
+          <pre id="console-output">API response appears here.</pre>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      const API = "/api/v1/admin";
+      const TOKEN_KEY = "nutrimigo_admin_access";
+      const REFRESH_KEY = "nutrimigo_admin_refresh";
+      const loginView = document.getElementById("login-view");
+      const appView = document.getElementById("app-view");
+      const loginError = document.getElementById("login-error");
+      const token = () => sessionStorage.getItem(TOKEN_KEY);
+      const json = (value) => JSON.stringify(value, null, 2);
+
+      function formatValue(value) {
+        if (value === null || value === undefined || value === "") return "—";
+        if (typeof value === "boolean") return value ? "Yes" : "No";
+        if (typeof value === "object") return JSON.stringify(value);
+        return String(value);
+      }
+
+      function renderData(element, response) {
+        const data = response?.data ?? response;
+        element.replaceChildren();
+        element.className = "data-output";
+        if (Array.isArray(data)) {
+          if (!data.length) {
+            element.classList.add("empty-state");
+            element.textContent = "No records found.";
+            return;
+          }
+          const columns = [...new Set(data.flatMap((item) =>
+            item && typeof item === "object" ? Object.keys(item) : ["value"],
+          ))].slice(0, 8);
+          const count = document.createElement("p");
+          count.className = "muted small";
+          count.textContent = `${data.length} record${data.length === 1 ? "" : "s"} shown${response?.meta?.total !== undefined ? ` · ${response.meta.total} total` : ""}`;
+          const wrapper = document.createElement("div");
+          wrapper.className = "table-wrap";
+          const table = document.createElement("table");
+          const head = document.createElement("thead");
+          const headerRow = document.createElement("tr");
+          columns.forEach((column) => {
+            const cell = document.createElement("th");
+            cell.textContent = column.replaceAll("_", " ");
+            headerRow.append(cell);
+          });
+          head.append(headerRow);
+          const body = document.createElement("tbody");
+          data.forEach((item) => {
+            const row = document.createElement("tr");
+            columns.forEach((column) => {
+              const cell = document.createElement("td");
+              cell.textContent = formatValue(
+                item && typeof item === "object" ? item[column] : item,
+              );
+              row.append(cell);
+            });
+            body.append(row);
+          });
+          table.append(head, body);
+          wrapper.append(table);
+          element.append(count, wrapper);
+          return;
+        }
+        if (data && typeof data === "object") {
+          element.classList.add("object-grid");
+          Object.entries(data).forEach(([key, value]) => {
+            const item = document.createElement("div");
+            item.className = "object-item";
+            const label = document.createElement("span");
+            label.className = "object-key";
+            label.textContent = key.replaceAll("_", " ");
+            const content = document.createElement("span");
+            content.className = "object-value";
+            content.textContent = formatValue(value);
+            item.append(label, content);
+            element.append(item);
+          });
+          return;
+        }
+        element.classList.add("empty-state");
+        element.textContent = formatValue(data);
+      }
+
+      function renderBars(element, data, formatter = formatValue) {
+        element.replaceChildren();
+        element.classList.remove("empty-state");
+        const entries = Object.entries(data || {}).filter(([, value]) => Number.isFinite(Number(value)));
+        if (!entries.length) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.textContent = "No data available.";
+          element.append(empty);
+          return;
+        }
+        const max = Math.max(...entries.map(([, value]) => Number(value)), 1);
+        entries.forEach(([label, value]) => {
+          const row = document.createElement("div");
+          row.className = "bar-row";
+          const name = document.createElement("span");
+          name.textContent = label.replaceAll("_", " ");
+          const track = document.createElement("div");
+          track.className = "bar-track";
+          const fill = document.createElement("div");
+          fill.className = "bar-fill";
+          fill.style.width = `${Math.max(Number(value) / max * 100, 1)}%`;
+          track.append(fill);
+          const total = document.createElement("strong");
+          total.className = "bar-value";
+          total.textContent = formatter(value);
+          row.append(name, track, total);
+          element.append(row);
+        });
+      }
+
+      function renderProviders(element, provider) {
+        element.replaceChildren();
+        element.classList.remove("empty-state");
+        const providers = [
+          ["Gateway", provider.primary_gateway, provider.api_key_configured],
+          ["Text model", provider.text_model, provider.text_model_configured],
+          ["Vision model", provider.vision_model, provider.vision_model_configured],
+        ];
+        providers.forEach(([label, model, configured]) => {
+          const pill = document.createElement("div");
+          pill.className = `provider-pill ${configured ? "ready" : "unconfigured"}`;
+          const title = document.createElement("strong");
+          title.textContent = label;
+          const detail = document.createElement("span");
+          detail.textContent = `${formatValue(model)} · ${configured ? "configured" : "not configured"}`;
+          pill.append(title, detail);
+          element.append(pill);
+        });
+      }
+
+      function showOverviewError(message) {
+        ["user-status-chart", "provider-list", "cost-chart", "verification-summary"].forEach((id) => {
+          const element = document.getElementById(id);
+          element.replaceChildren();
+          element.classList.add("empty-state");
+          element.textContent = message;
+        });
+      }
+
+      function showLogin(message = "") {
+        sessionStorage.removeItem(TOKEN_KEY);
+        sessionStorage.removeItem(REFRESH_KEY);
+        appView.classList.add("hidden");
+        loginView.classList.remove("hidden");
+        loginError.textContent = message;
+      }
+
+      function showApp() {
+        loginView.classList.add("hidden");
+        appView.classList.remove("hidden");
+      }
+
+      async function request(path, method = "GET", body, authenticated = true) {
+        const headers = {};
+        if (authenticated && token()) headers.Authorization = `Bearer ${token()}`;
+        if (body !== undefined) headers["Content-Type"] = "application/json";
+        const response = await fetch(`${API}${path}`, {
+          method,
+          headers,
+          body: body === undefined ? undefined : JSON.stringify(body),
+        });
+        const payload = response.status === 204 ? null : await response.json();
+        if (response.status === 401 && authenticated) {
+          showLogin("Your admin session expired. Sign in again.");
+        }
+        if (!response.ok) {
+          throw new Error(payload?.error?.message || `Request failed (${response.status})`);
+        }
+        return payload;
+      }
+
+      function setOutput(element, payload) {
+        element.textContent = json(payload);
+      }
+
+      async function loadOverview() {
+        showOverviewError("Loading statistics…");
+        try {
+          const [overview, users, retention, revenue, costs, providers] = await Promise.all([
+            request("/analytics/overview"),
+            request("/analytics/users"),
+            request("/analytics/retention"),
+            request("/revenue"),
+            request("/ai-costs"),
+            request("/ai-providers"),
+          ]);
+          document.getElementById("stat-users").textContent = overview.data.total_users ?? "—";
+          document.getElementById("stat-users-sub").textContent =
+            `${retention.data.verified_users ?? 0} email verified`;
+          document.getElementById("stat-foods").textContent = overview.data.total_foods ?? "—";
+          document.getElementById("stat-subs").textContent = overview.data.active_subscriptions ?? "—";
+          document.getElementById("stat-revenue").textContent = `$${Number(revenue.data.verified_revenue_usd || 0).toFixed(2)}`;
+          const estimatedCost = costs.data.reduce((sum, item) => sum + Number(item.estimated_cost_usd || 0), 0);
+          document.getElementById("stat-ai-cost").textContent = `$${estimatedCost.toFixed(4)} est.`;
+          renderBars(document.getElementById("user-status-chart"), users.data);
+          renderProviders(document.getElementById("provider-list"), providers.data);
+          renderBars(
+            document.getElementById("cost-chart"),
+            Object.fromEntries(costs.data.map((item) => [item.model, Number(item.estimated_cost_usd)])),
+            (value) => `$${Number(value).toFixed(4)}`,
+          );
+          renderData(document.getElementById("verification-summary"), retention);
+        } catch (error) {
+          showOverviewError(error.message);
+        }
+      }
+
+      document.getElementById("login-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        loginError.textContent = "";
+        const username = document.getElementById("username").value.trim();
+        const password = document.getElementById("password").value;
+        try {
+          const result = await request(
+            "/dashboard/login",
+            "POST",
+            { username, password },
+            false,
+          );
+          sessionStorage.setItem(TOKEN_KEY, result.data.access_token);
+          sessionStorage.setItem(REFRESH_KEY, result.data.refresh_token);
+          document.getElementById("password").value = "";
+          showApp();
+          await loadOverview();
+        } catch (error) {
+          loginError.textContent = error.message;
+        }
+      });
+
+      document.getElementById("logout").addEventListener("click", async () => {
+        const access = token();
+        const refresh = sessionStorage.getItem(REFRESH_KEY);
+        let message = "";
+        try {
+          if (access && refresh) {
+            const response = await fetch("/api/v1/auth/logout", {
+              method: "POST",
+              headers: { Authorization: `Bearer ${access}`, "Content-Type": "application/json" },
+              body: JSON.stringify({ refresh_token: refresh }),
+            });
+            if (!response.ok) throw new Error(`server returned ${response.status}`);
+          }
+        } catch (error) {
+          message = `Signed out locally; server revocation failed: ${error.message}`;
+        }
+        showLogin(message);
+      });
+      document.getElementById("refresh-overview").addEventListener("click", loadOverview);
+
+      document.querySelectorAll(".nav-button").forEach((button) => {
+        button.addEventListener("click", () => {
+          document.querySelectorAll(".nav-button").forEach((item) => item.classList.remove("active"));
+          document.querySelectorAll(".page").forEach((page) => page.classList.remove("active"));
+          button.classList.add("active");
+          document.getElementById(`page-${button.dataset.page}`).classList.add("active");
+          document.getElementById("page-title").textContent =
+            button.querySelector(".nav-label").textContent;
+        });
+      });
+
+      document.querySelectorAll("[data-load]").forEach((button) => {
+        button.addEventListener("click", async () => {
+          const output = button.closest(".page").querySelector(".data-output");
+          output.textContent = "Loading…";
+          try {
+            const result = await request(button.dataset.load);
+            renderData(output, result);
+          } catch (error) {
+            output.textContent = error.message;
+          }
+        });
+      });
+
+      document.getElementById("preset").addEventListener("change", (event) => {
+        const option = event.target.selectedOptions[0];
+        if (!option.value) return;
+        document.getElementById("path").value = option.value;
+        document.getElementById("method").value = option.dataset.method;
+        document.getElementById("body").value = "";
+      });
+
+      document.getElementById("run-request").addEventListener("click", async () => {
+        const path = document.getElementById("path").value.trim();
+        const method = document.getElementById("method").value;
+        const bodyText = document.getElementById("body").value.trim();
+        const output = document.getElementById("console-output");
+        const status = document.getElementById("request-status");
+        if (!path.startsWith("/") || path.startsWith("//") || path.includes("..") || path.includes("://")) {
+          status.textContent = "Use a relative path under /api/v1/admin.";
+          return;
+        }
+        let body;
+        if (bodyText) {
+          try {
+            body = JSON.parse(bodyText);
+          } catch {
+            status.textContent = "Request body must be valid JSON.";
+            return;
+          }
+        }
+        const irreversible = method === "DELETE" || /\/(approve|reject|rollback)$/.test(path);
+        if (irreversible && !window.confirm(`Run ${method} ${path}? Verify the target and consequences first.`)) return;
+        status.textContent = `${method} ${path}`;
+        output.textContent = "Request running…";
+        try {
+          const result = await request(path, method, body);
+          status.textContent = "Request completed.";
+          setOutput(output, result);
+        } catch (error) {
+          status.textContent = "Request failed.";
+          output.textContent = error.message;
+        }
+      });
+
+      if (token()) {
+        showApp();
+        loadOverview();
+      } else {
+        showLogin();
+      }
+    })();
+  </script>
+</body>
+</html>

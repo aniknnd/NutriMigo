@@ -1,0 +1,27 @@
+services:
+  api:
+    build: .
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: sqlite:////app/data/nutrimigo.db
+      STORAGE_PATH: /app/storage
+      BACKUP_DIR: /app/backups
+      SECURITY: "true"
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - sqlite_data:/app/data
+      - private_storage:/app/storage
+      - sqlite_backups:/app/backups
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/live')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  sqlite_data:
+  private_storage:
+  sqlite_backups:

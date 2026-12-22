@@ -1,0 +1,162 @@
+endpoints:
+  # Health
+  - {id: SYS-01, method: GET, path: "/health/live", module: health, auth: false}
+  - {id: SYS-02, method: GET, path: "/health/ready", module: health, auth: false}
+
+  # Auth (11)
+  - {id: AUTH-01, method: POST, path: "/api/v1/auth/register", module: auth, auth: false}
+  - {id: AUTH-02, method: POST, path: "/api/v1/auth/verify-email", module: auth, auth: false}
+  - {id: AUTH-03, method: POST, path: "/api/v1/auth/resend-verification", module: auth, auth: false}
+  - {id: AUTH-04, method: POST, path: "/api/v1/auth/login", module: auth, auth: false}
+  - {id: AUTH-05, method: POST, path: "/api/v1/auth/refresh", module: auth, auth: false}
+  - {id: AUTH-06, method: POST, path: "/api/v1/auth/logout", module: auth, auth: true}
+  - {id: AUTH-07, method: POST, path: "/api/v1/auth/logout-all", module: auth, auth: true}
+  - {id: AUTH-08, method: POST, path: "/api/v1/auth/forgot-password", module: auth, auth: false}
+  - {id: AUTH-09, method: POST, path: "/api/v1/auth/reset-password", module: auth, auth: false}
+  - {id: AUTH-10, method: GET, path: "/api/v1/auth/me", module: auth, auth: true}
+  - {id: AUTH-11, method: DELETE, path: "/api/v1/auth/account", module: auth, auth: true}
+
+  # Profile & Goals (6)
+  - {id: PROF-01, method: GET, path: "/api/v1/profile", module: profile, auth: true}
+  - {id: PROF-02, method: PUT, path: "/api/v1/profile", module: profile, auth: true}
+  - {id: PROF-03, method: GET, path: "/api/v1/profile/preferences", module: profile, auth: true}
+  - {id: PROF-04, method: PUT, path: "/api/v1/profile/preferences", module: profile, auth: true}
+  - {id: PROF-05, method: GET, path: "/api/v1/profile/goals", module: profile, auth: true}
+  - {id: PROF-06, method: PUT, path: "/api/v1/profile/goals", module: profile, auth: true}
+
+  # Conditions, Medications, Allergies, Consents (15)
+  - {id: COND-01, method: GET, path: "/api/v1/conditions", module: conditions, auth: true}
+  - {id: COND-02, method: POST, path: "/api/v1/conditions", module: conditions, auth: true}
+  - {id: COND-03, method: PUT, path: "/api/v1/conditions/{condition_id}", module: conditions, auth: true}
+  - {id: COND-04, method: DELETE, path: "/api/v1/conditions/{condition_id}", module: conditions, auth: true}
+  - {id: MED-01, method: GET, path: "/api/v1/medications", module: medications, auth: true}
+  - {id: MED-02, method: POST, path: "/api/v1/medications", module: medications, auth: true}
+  - {id: MED-03, method: PUT, path: "/api/v1/medications/{medication_id}", module: medications, auth: true}
+  - {id: MED-04, method: DELETE, path: "/api/v1/medications/{medication_id}", module: medications, auth: true}
+  - {id: ALG-01, method: GET, path: "/api/v1/allergies", module: allergies, auth: true}
+  - {id: ALG-02, method: POST, path: "/api/v1/allergies", module: allergies, auth: true}
+  - {id: ALG-03, method: PUT, path: "/api/v1/allergies/{allergy_id}", module: allergies, auth: true}
+  - {id: ALG-04, method: DELETE, path: "/api/v1/allergies/{allergy_id}", module: allergies, auth: true}
+  - {id: CNS-01, method: GET, path: "/api/v1/consents", module: consents, auth: true}
+  - {id: CNS-02, method: POST, path: "/api/v1/consents", module: consents, auth: true}
+  - {id: CNS-03, method: DELETE, path: "/api/v1/consents/{consent_id}", module: consents, auth: true}
+
+  # Foods, Recipes, Nutrition (10)
+  - {id: FOOD-01, method: GET, path: "/api/v1/foods", module: foods, auth: true}
+  - {id: FOOD-02, method: GET, path: "/api/v1/foods/search", module: foods, auth: true}
+  - {id: FOOD-03, method: GET, path: "/api/v1/foods/categories", module: foods, auth: true}
+  - {id: FOOD-04, method: GET, path: "/api/v1/foods/{food_id}", module: foods, auth: true}
+  - {id: FOOD-05, method: GET, path: "/api/v1/foods/{food_id}/nutrients", module: foods, auth: true}
+  - {id: REC-01, method: GET, path: "/api/v1/recipes", module: recipes, auth: true}
+  - {id: REC-02, method: GET, path: "/api/v1/recipes/{recipe_id}", module: recipes, auth: true}
+  - {id: NUT-01, method: POST, path: "/api/v1/nutrition/calculate", module: nutrition, auth: true}
+  - {id: NUT-02, method: GET, path: "/api/v1/nutrition/daily-summary", module: nutrition, auth: true}
+  - {id: NUT-03, method: GET, path: "/api/v1/nutrition/targets", module: nutrition, auth: true}
+
+  # Uploads & AI Meal Scanner (6)
+  - {id: UPL-01, method: POST, path: "/api/v1/uploads", module: uploads, auth: true}
+  - {id: UPL-02, method: POST, path: "/api/v1/uploads/complete", module: uploads, auth: true}
+  - {id: SCN-01, method: POST, path: "/api/v1/meals/analyze", module: meal_scanner, auth: true}
+  - {id: SCN-02, method: GET, path: "/api/v1/meals/analyze/{job_id}", module: meal_scanner, auth: true}
+  - {id: SCN-03, method: GET, path: "/api/v1/meals/analyze/{job_id}/result", module: meal_scanner, auth: true}
+  - {id: SCN-04, method: POST, path: "/api/v1/meals/analyze/{job_id}/confirm", module: meal_scanner, auth: true}
+
+  # Meal Diary (10)
+  - {id: MEAL-01, method: POST, path: "/api/v1/meals", module: meals, auth: true}
+  - {id: MEAL-02, method: GET, path: "/api/v1/meals", module: meals, auth: true}
+  - {id: MEAL-03, method: GET, path: "/api/v1/meals/{meal_id}", module: meals, auth: true}
+  - {id: MEAL-04, method: PUT, path: "/api/v1/meals/{meal_id}", module: meals, auth: true}
+  - {id: MEAL-05, method: DELETE, path: "/api/v1/meals/{meal_id}", module: meals, auth: true}
+  - {id: MEAL-06, method: POST, path: "/api/v1/meals/{meal_id}/items", module: meals, auth: true}
+  - {id: MEAL-07, method: PUT, path: "/api/v1/meals/{meal_id}/items/{item_id}", module: meals, auth: true}
+  - {id: MEAL-08, method: DELETE, path: "/api/v1/meals/{meal_id}/items/{item_id}", module: meals, auth: true}
+  - {id: MEAL-09, method: POST, path: "/api/v1/meals/{meal_id}/recalculate", module: meals, auth: true}
+  - {id: MEAL-10, method: POST, path: "/api/v1/meals/{meal_id}/feedback", module: meals, auth: true}
+
+  # Diet Planner (9)
+  - {id: DIET-01, method: POST, path: "/api/v1/diet/generate", module: diet, auth: true}
+  - {id: DIET-02, method: GET, path: "/api/v1/diet/current", module: diet, auth: true}
+  - {id: DIET-03, method: GET, path: "/api/v1/diet/plans", module: diet, auth: true}
+  - {id: DIET-04, method: GET, path: "/api/v1/diet/plans/{plan_id}", module: diet, auth: true}
+  - {id: DIET-05, method: PUT, path: "/api/v1/diet/plans/{plan_id}", module: diet, auth: true}
+  - {id: DIET-06, method: POST, path: "/api/v1/diet/plans/{plan_id}/regenerate", module: diet, auth: true}
+  - {id: DIET-07, method: POST, path: "/api/v1/diet/items/{item_id}/replace", module: diet, auth: true}
+  - {id: DIET-08, method: POST, path: "/api/v1/diet/plans/{plan_id}/feedback", module: diet, auth: true}
+  - {id: DIET-09, method: GET, path: "/api/v1/diet/shopping-list/{plan_id}", module: diet, auth: true}
+
+  # Assistant (5)
+  - {id: AST-01, method: POST, path: "/api/v1/assistant/conversations", module: assistant, auth: true}
+  - {id: AST-02, method: GET, path: "/api/v1/assistant/conversations", module: assistant, auth: true}
+  - {id: AST-03, method: GET, path: "/api/v1/assistant/conversations/{conversation_id}", module: assistant, auth: true}
+  - {id: AST-04, method: POST, path: "/api/v1/assistant/conversations/{conversation_id}/messages", module: assistant, auth: true}
+  - {id: AST-05, method: DELETE, path: "/api/v1/assistant/conversations/{conversation_id}", module: assistant, auth: true}
+
+  # Health Tracking (12)
+  - {id: HLT-01, method: POST, path: "/api/v1/health/records", module: health, auth: true}
+  - {id: HLT-02, method: GET, path: "/api/v1/health/records", module: health, auth: true}
+  - {id: HLT-03, method: GET, path: "/api/v1/health/records/{record_id}", module: health, auth: true}
+  - {id: HLT-04, method: PUT, path: "/api/v1/health/records/{record_id}", module: health, auth: true}
+  - {id: HLT-05, method: DELETE, path: "/api/v1/health/records/{record_id}", module: health, auth: true}
+  - {id: HLT-06, method: POST, path: "/api/v1/health/weight", module: health, auth: true}
+  - {id: HLT-07, method: GET, path: "/api/v1/health/weight", module: health, auth: true}
+  - {id: HLT-08, method: PUT, path: "/api/v1/health/weight/{record_id}", module: health, auth: true}
+  - {id: HLT-09, method: DELETE, path: "/api/v1/health/weight/{record_id}", module: health, auth: true}
+  - {id: HLT-10, method: POST, path: "/api/v1/health/glucose", module: health, auth: true}
+  - {id: HLT-11, method: POST, path: "/api/v1/health/labs", module: health, auth: true}
+  - {id: HLT-12, method: GET, path: "/api/v1/health/progress", module: health, auth: true}
+
+  # Reports (3)
+  - {id: REP-01, method: GET, path: "/api/v1/reports/daily", module: reports, auth: true}
+  - {id: REP-02, method: GET, path: "/api/v1/reports/weekly", module: reports, auth: true}
+  - {id: REP-03, method: GET, path: "/api/v1/reports/monthly", module: reports, auth: true}
+
+  # Subscriptions (5)
+  - {id: SUB-01, method: GET, path: "/api/v1/subscriptions/products", module: subscriptions, auth: true}
+  - {id: SUB-02, method: GET, path: "/api/v1/subscriptions/status", module: subscriptions, auth: true}
+  - {id: SUB-03, method: POST, path: "/api/v1/subscriptions/verify", module: subscriptions, auth: true}
+  - {id: SUB-04, method: POST, path: "/api/v1/subscriptions/restore", module: subscriptions, auth: true}
+  - {id: SUB-05, method: POST, path: "/api/v1/subscriptions/webhooks/google-play/rtdn", module: subscriptions, auth: false}
+
+  # Usage & Privacy (5)
+  - {id: USG-01, method: GET, path: "/api/v1/usage/summary", module: usage, auth: true}
+  - {id: USG-02, method: GET, path: "/api/v1/usage/history", module: usage, auth: true}
+  - {id: PRV-01, method: GET, path: "/api/v1/account/export", module: privacy, auth: true}
+  - {id: PRV-02, method: POST, path: "/api/v1/account/deletion-request", module: privacy, auth: true}
+  - {id: PRV-03, method: GET, path: "/api/v1/account/deletion-status", module: privacy, auth: true}
+
+  # Admin (35)
+  - {id: ADM-01, method: GET, path: "/api/v1/admin/users", module: admin, auth: true}
+  - {id: ADM-02, method: GET, path: "/api/v1/admin/users/{user_id}", module: admin, auth: true}
+  - {id: ADM-03, method: PUT, path: "/api/v1/admin/users/{user_id}/status", module: admin, auth: true}
+  - {id: ADM-04, method: POST, path: "/api/v1/admin/foods", module: admin, auth: true}
+  - {id: ADM-05, method: PUT, path: "/api/v1/admin/foods/{food_id}", module: admin, auth: true}
+  - {id: ADM-06, method: DELETE, path: "/api/v1/admin/foods/{food_id}", module: admin, auth: true}
+  - {id: ADM-07, method: POST, path: "/api/v1/admin/foods/{food_id}/verify", module: admin, auth: true}
+  - {id: ADM-08, method: POST, path: "/api/v1/admin/foods/import", module: admin, auth: true}
+  - {id: ADM-09, method: POST, path: "/api/v1/admin/recipes", module: admin, auth: true}
+  - {id: ADM-10, method: PUT, path: "/api/v1/admin/recipes/{recipe_id}", module: admin, auth: true}
+  - {id: ADM-11, method: DELETE, path: "/api/v1/admin/recipes/{recipe_id}", module: admin, auth: true}
+  - {id: ADM-12, method: GET, path: "/api/v1/admin/nutrition-rules", module: admin, auth: true}
+  - {id: ADM-13, method: POST, path: "/api/v1/admin/nutrition-rules", module: admin, auth: true}
+  - {id: ADM-14, method: GET, path: "/api/v1/admin/nutrition-rules/{rule_id}", module: admin, auth: true}
+  - {id: ADM-15, method: PUT, path: "/api/v1/admin/nutrition-rules/{rule_id}", module: admin, auth: true}
+  - {id: ADM-16, method: POST, path: "/api/v1/admin/nutrition-rules/{rule_id}/submit-review", module: admin, auth: true}
+  - {id: ADM-17, method: POST, path: "/api/v1/admin/nutrition-rules/{rule_id}/approve", module: admin, auth: true}
+  - {id: ADM-18, method: POST, path: "/api/v1/admin/nutrition-rules/{rule_id}/reject", module: admin, auth: true}
+  - {id: ADM-19, method: POST, path: "/api/v1/admin/nutrition-rules/{rule_id}/rollback", module: admin, auth: true}
+  - {id: ADM-20, method: GET, path: "/api/v1/admin/ai-providers", module: admin, auth: true}
+  - {id: ADM-21, method: GET, path: "/api/v1/admin/ai-usage", module: admin, auth: true}
+  - {id: ADM-22, method: GET, path: "/api/v1/admin/ai-costs", module: admin, auth: true}
+  - {id: ADM-23, method: GET, path: "/api/v1/admin/ai-errors", module: admin, auth: true}
+  - {id: ADM-24, method: GET, path: "/api/v1/admin/prompts", module: admin, auth: true}
+  - {id: ADM-25, method: POST, path: "/api/v1/admin/prompts", module: admin, auth: true}
+  - {id: ADM-26, method: PUT, path: "/api/v1/admin/prompts/{prompt_id}", module: admin, auth: true}
+  - {id: ADM-27, method: GET, path: "/api/v1/admin/subscriptions", module: admin, auth: true}
+  - {id: ADM-28, method: GET, path: "/api/v1/admin/revenue", module: admin, auth: true}
+  - {id: ADM-29, method: GET, path: "/api/v1/admin/analytics/overview", module: admin, auth: true}
+  - {id: ADM-30, method: GET, path: "/api/v1/admin/analytics/users", module: admin, auth: true}
+  - {id: ADM-31, method: GET, path: "/api/v1/admin/analytics/retention", module: admin, auth: true}
+  - {id: ADM-32, method: GET, path: "/api/v1/admin/audit-logs", module: admin, auth: true}
+  - {id: ADM-33, method: GET, path: "/api/v1/admin/foods", module: admin, auth: true}
+  - {id: ADM-34, method: GET, path: "/api/v1/admin/recipes", module: admin, auth: true}
+  - {id: ADM-35, method: POST, path: "/api/v1/admin/dashboard/login", module: admin, auth: false}
